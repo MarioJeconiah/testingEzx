@@ -50,6 +50,9 @@ class InMemoryChoreRepository extends ChangeNotifier implements ChoreRepository 
   }
 
   @override
+  Future<void> refresh() async {}
+
+  @override
   Future<Chore> loadChore(String id) async {
     await simulateLatency();
     return _find(id);

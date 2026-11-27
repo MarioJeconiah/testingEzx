@@ -47,10 +47,18 @@ class _HistoryScreenState extends State<HistoryScreen> {
   Widget _build(List<Chore> all) {
     final allDone = all.where((c) => c.isCompleted).toList();
     if (allDone.isEmpty) {
-      return EmptyState(
-        icon: Icons.history,
-        title: 'Belum ada chore selesai',
-        message: 'Selesaikan sebuah chore untuk melihatnya di sini.',
+      return ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        children: [
+          SizedBox(
+            height: MediaQuery.of(context).size.height * 0.6,
+            child: const EmptyState(
+              icon: Icons.history,
+              title: 'Belum ada chore selesai',
+              message: 'Selesaikan sebuah chore untuk melihatnya di sini.',
+            ),
+          ),
+        ],
       );
     }
     final done = allDone.where(_matches).toList()
@@ -104,6 +112,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
     }
 
     return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: const EdgeInsets.all(AppSpacing.md),
       children: children,
@@ -114,6 +123,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
   Widget build(BuildContext context) => AsyncBuilder<List<Chore>>(
         loader: _repo.loadChores,
         refreshOn: Listenable.merge([widget.chores, widget.members]),
+        pullToRefresh: true,
+        onRefresh: _repo.refresh,
         builder: (context, all) => _build(all),
       );
 }

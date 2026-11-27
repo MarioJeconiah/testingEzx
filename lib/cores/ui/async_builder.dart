@@ -6,11 +6,25 @@ import 'empty_state.dart';
 /// Menangani tiga state: loading, data, error (+ tombol Coba lagi).
 /// - [refreshOn]: muat ulang diam-diam saat repository berubah (sinkron antarlayar).
 class AsyncBuilder<T> extends StatefulWidget {
-  const AsyncBuilder({super.key, required this.loader, required this.builder, this.refreshOn});
+  const AsyncBuilder({
+    super.key,
+    required this.loader,
+    required this.builder,
+    this.refreshOn,
+    this.pullToRefresh = false,
+    this.onRefresh,
+  });
 
   final Future<T> Function() loader;
   final Widget Function(BuildContext context, T data) builder;
   final Listenable? refreshOn;
+
+  /// Bila true, tarik ke bawah (swipe) pada daftar akan memuat ulang data.
+  /// Konten harus berupa list yang bisa di-scroll (pakai [AlwaysScrollableScrollPhysics]).
+  final bool pullToRefresh;
+
+  /// Dipanggil lebih dulu saat tarik-untuk-refresh (mis. paksa ambil dari server).
+  final Future<void> Function()? onRefresh;
 
   @override
   State<AsyncBuilder<T>> createState() => _AsyncBuilderState<T>();
@@ -67,6 +81,15 @@ class _AsyncBuilderState<T> extends State<AsyncBuilder<T>> {
     }
   }
 
+  Future<void> _pullRefresh() async {
+    try {
+      await widget.onRefresh?.call();
+    } catch (_) {
+      // Gagal ambil dari server: tetap muat ulang dari sumber biasa di bawah.
+    }
+    await _load(silent: true);
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_loading) {
@@ -76,6 +99,8 @@ class _AsyncBuilderState<T> extends State<AsyncBuilder<T>> {
       final msg = _error is AppException ? (_error as AppException).message : 'Terjadi kesalahan tak terduga.';
       return Center(child: SingleChildScrollView(child: ErrorState(message: msg, onRetry: () => _load())));
     }
-    return widget.builder(context, _data as T);
+    final content = widget.builder(context, _data as T);
+    if (!widget.pullToRefresh) return content;
+    return RefreshIndicator(color: AppColors.primary, onRefresh: _pullRefresh, child: content);
   }
 }

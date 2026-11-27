@@ -43,6 +43,7 @@ class ChoresController extends ChangeNotifier {
       );
 
   Future<List<Chore>> loadChores() => _repo.loadChores();
+  Future<void> refresh() => _repo.refresh();
   Future<Chore> loadChore(String id) => _repo.loadChore(id);
   Future<Chore> create(Chore draft) => _repo.create(draft);
   Future<Chore> update(Chore chore) => _repo.update(chore);

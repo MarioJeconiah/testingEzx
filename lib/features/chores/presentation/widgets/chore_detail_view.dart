@@ -100,6 +100,7 @@ class _ChoreDetailViewState extends State<ChoreDetailView> {
     final at = c.scheduledAt;
 
     return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.lg),
       children: [
         Row(children: [
@@ -169,6 +170,7 @@ class _ChoreDetailViewState extends State<ChoreDetailView> {
         body: AsyncBuilder<Chore>(
           loader: () => _repo.loadChore(widget.choreId),
           refreshOn: Listenable.merge([widget.chores, widget.members]),
+          pullToRefresh: true,
           builder: (context, chore) => _build(chore),
         ),
       );

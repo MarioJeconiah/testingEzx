@@ -43,6 +43,7 @@ class FamilyListScreen extends StatelessWidget {
     return Column(children: [
       Expanded(
         child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.all(AppSpacing.lg),
           children: [
             const SizedBox(height: AppSpacing.md),
@@ -85,6 +86,7 @@ class FamilyListScreen extends StatelessWidget {
         body: AsyncBuilder<List<Family>>(
           loader: family.loadFamilies,
           refreshOn: family,
+          pullToRefresh: true,
           builder: (context, families) => _build(context, families),
         ),
       );

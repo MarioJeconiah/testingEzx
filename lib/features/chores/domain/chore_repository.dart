@@ -11,6 +11,9 @@ abstract interface class ChoreRepository implements Listenable {
 
   Future<List<Chore>> loadChores();
 
+  /// Paksa ambil data terbaru dari server (dipakai tarik-untuk-refresh).
+  Future<void> refresh();
+
   Future<Chore> loadChore(String id);
 
   Future<Chore> create(Chore draft);

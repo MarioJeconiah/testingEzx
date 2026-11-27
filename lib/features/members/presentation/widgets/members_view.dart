@@ -154,6 +154,7 @@ class _MembersViewState extends State<MembersView> {
     }
 
     return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: const EdgeInsets.all(AppSpacing.md),
       children: children,
@@ -164,6 +165,7 @@ class _MembersViewState extends State<MembersView> {
   Widget build(BuildContext context) => AsyncBuilder<List<Member>>(
         loader: _members.loadMembers,
         refreshOn: _members,
+        pullToRefresh: true,
         builder: (context, all) => _build(all),
       );
 }

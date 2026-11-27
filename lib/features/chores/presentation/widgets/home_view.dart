@@ -141,6 +141,7 @@ class _HomeViewState extends State<HomeView> {
     }
 
     return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, AppSpacing.md),
       children: [
@@ -175,6 +176,8 @@ class _HomeViewState extends State<HomeView> {
           child: AsyncBuilder<List<Chore>>(
             loader: _choreRepo.loadChores,
             refreshOn: _refresh,
+            pullToRefresh: true,
+            onRefresh: _choreRepo.refresh,
             builder: (context, all) => _buildContent(all),
           ),
         ),
