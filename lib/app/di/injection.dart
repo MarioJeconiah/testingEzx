@@ -1,14 +1,15 @@
 // Satu-satunya tempat yang merakit repository + controller, dan satu-satunya
 // yang boleh mengimpor implementasi di `data/` milik fitur.
+import 'package:home_assistant_frontend/features/chatbot/data/llama_chatbot_repository.dart';
+
 import '../../features/auth/auth.dart';
-import '../../features/auth/data/in_memory_auth_repository.dart';
+import '../../features/auth/data/firebase_auth_repository.dart';
 import '../../features/chatbot/chatbot.dart';
-import '../../features/chatbot/data/rule_based_chatbot_repository.dart';
 import '../../features/chores/chores.dart';
-import '../../features/chores/data/in_memory_chore_repository.dart';
-import '../../features/family/data/in_memory_family_repository.dart';
+import '../../features/chores/data/firebase_chore_repository.dart';
+import '../../features/family/data/firebase_family_repository.dart';
 import '../../features/family/family.dart';
-import '../../features/members/data/in_memory_member_repository.dart';
+import '../../features/members/data/firebase_member_repository.dart';
 import '../../features/members/members.dart';
 import '../../shared/session/session.dart';
 
@@ -32,21 +33,15 @@ class AppDependencies {
 }
 
 class Injection {
-  /// Rakit repository in-memory + controller. Ganti repository di sini
-  /// (mis. FirebaseAuthRepository) tanpa menyentuh layar.
+  /// Rakit repository Firebase + controller (layar tidak berubah).
   static AppDependencies build() {
     final session = Session();
 
-    // Members butuh jumlah chore aktif, chores butuh members: hubungkan dengan penutup.
-    late final ChoreRepository choreRepo;
-    final memberRepo = InMemoryMemberRepository(
-      session: session,
-      pendingChoreCount: (memberId) => choreRepo.pendingCountFor(memberId),
-    );
-    choreRepo = InMemoryChoreRepository(session: session, members: memberRepo);
-    final familyRepo = InMemoryFamilyRepository(members: memberRepo);
-    final authRepo = InMemoryAuthRepository();
-    final chatbotRepo = RuleBasedChatbotRepository(chores: choreRepo);
+    final memberRepo = FirebaseMemberRepository(session: session);
+    final choreRepo = FirebaseChoreRepository(session: session, members: memberRepo);
+    final familyRepo = FirebaseFamilyRepository(members: memberRepo, refreshMembers: memberRepo.loadForFamilies);
+    final authRepo = FirebaseAuthRepository();
+    final chatbotRepo = LlamaChatbotRepository();
 
     // Anggota saat ini pada Session dihitung dari data members.
     session.bindMemberResolver((userId, familyId) {
@@ -60,6 +55,12 @@ class Injection {
         repository: authRepo,
         session: session,
         onUserNameChanged: memberRepo.syncUserName,
+        onSignedIn: familyRepo.refresh,
+        onSignedOut: () {
+          familyRepo.clear();
+          memberRepo.clear();
+          choreRepo.clear();
+        },
       ),
       family: FamilyController(repository: familyRepo, members: memberRepo, session: session),
       members: MembersController(repository: memberRepo, session: session),
