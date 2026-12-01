@@ -76,6 +76,10 @@ class FirebaseAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<void> sendPasswordReset(String email) =>
+      firebaseCall(() => _auth.sendPasswordResetEmail(email: email.trim()));
+
+  @override
   void signOut() {
     unawaited(_auth.signOut());
   }

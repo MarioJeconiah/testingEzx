@@ -11,5 +11,8 @@ abstract interface class AuthRepository {
   /// Ubah nama, dan password bila [newPassword] diisi (wajib [currentPassword] yang benar).
   Future<AppUser> updateProfile({required String name, String? currentPassword, String? newPassword});
 
+  /// Kirim email untuk mengatur ulang password.
+  Future<void> sendPasswordReset(String email);
+
   void signOut();
 }

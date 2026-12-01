@@ -60,6 +60,8 @@ class AuthController extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> sendPasswordReset(String email) => _repo.sendPasswordReset(email);
+
   void logout() {
     _repo.signOut();
     onSignedOut?.call();

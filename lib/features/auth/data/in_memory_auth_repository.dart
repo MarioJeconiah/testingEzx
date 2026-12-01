@@ -15,6 +15,13 @@ class InMemoryAuthRepository implements AuthRepository {
   AppUser? get currentUser => _current;
 
   @override
+  Future<void> sendPasswordReset(String email) async {
+    await simulateLatency();
+    final exists = _users.any((u) => u.email.toLowerCase() == email.trim().toLowerCase());
+    if (!exists) throw const AppException('Email belum terdaftar.');
+  }
+
+  @override
   Future<AppUser> signIn({required String email, required String password}) async {
     await simulateLatency();
     for (final u in _users) {

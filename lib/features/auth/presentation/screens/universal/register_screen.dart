@@ -1,18 +1,13 @@
 import 'package:flutter/material.dart';
 import '../../../../../app/routes/app_routes.dart';
-import '../../../../../app/theme/app_theme.dart';
 import '../../../../../cores/constants/app_constants.dart';
-import '../../../../../cores/ui/app_card.dart';
-import '../../../../../cores/ui/app_scaffold.dart';
 import '../../../../../cores/ui/app_snackbar.dart';
-import '../../../../../cores/ui/app_text_field.dart';
 import '../../../../../cores/ui/confirm_dialog.dart';
-import '../../../../../cores/ui/primary_button.dart';
 import '../../../../../cores/ui/run_action.dart';
 import '../../../../../cores/ui/unsaved_changes_guard.dart';
 import '../../../../../cores/utils/validators.dart';
 import '../../controllers/auth_controller.dart';
-import '../../widgets/auth_switch_link.dart';
+import '../../widgets/auth_widgets.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key, required this.auth});
@@ -81,63 +76,56 @@ class _RegisterScreenState extends State<RegisterScreen> {
         child: _scaffold(context),
       );
 
-  Widget _scaffold(BuildContext context) => AppScaffold(
-        showAppBar: false,
-        body: SingleChildScrollView(
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Form(
-            key: _formKey,
-            autovalidateMode: AutovalidateMode.onUserInteraction,
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const SizedBox(height: AppSpacing.lg),
-              const Text('Daftar', style: AppText.h1),
-              const SizedBox(height: AppSpacing.xl),
-              AppCard(
-                padding: const EdgeInsets.all(AppSpacing.lg),
-                child: Column(children: [
-                  AppTextField(
-                    label: 'Nama lengkap',
-                    controller: _name,
-                    maxLength: AppConst.maxNameLength,
-                    validator: (v) => Validators.text(v, 'Nama lengkap'),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  AppTextField(
-                    label: 'Email',
-                    controller: _email,
-                    keyboardType: TextInputType.emailAddress,
-                    validator: Validators.email,
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  AppTextField(
-                    label: 'Password',
-                    controller: _password,
-                    obscureText: true,
-                    helper: 'Gunakan minimal ${AppConst.minPasswordLength} karakter.',
-                    validator: Validators.password,
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  AppTextField(
-                    label: 'Konfirmasi password',
-                    controller: _confirm,
-                    obscureText: true,
-                    textInputAction: TextInputAction.done,
-                    onSubmitted: (_) => _submit(),
-                    validator: (v) => Validators.confirmPassword(v, _password.text),
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  PrimaryButton(label: 'Daftar', loading: _submitting, onPressed: _submit),
-                ]),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              AuthSwitchLink(
-                prompt: 'Sudah punya akun? ',
-                actionLabel: 'Masuk',
-                onTap: _submitting ? null : _goSignIn,
-              ),
-            ]),
-          ),
+  Widget _scaffold(BuildContext context) => AuthScaffold(
+        child: Form(
+          key: _formKey,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Center(child: AuthLogo()),
+            const SizedBox(height: 32),
+            const Text('Buat Akun',
+                style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: AuthColors.text)),
+            const SizedBox(height: 6),
+            const Text('Daftar untuk mulai mengelola chore', style: TextStyle(fontSize: 15, color: AuthColors.muted)),
+            const SizedBox(height: 28),
+            AuthField(
+              controller: _name,
+              hint: 'Nama lengkap',
+              icon: Icons.person_outline,
+              maxLength: AppConst.maxNameLength,
+              textCapitalization: TextCapitalization.words,
+              validator: (v) => Validators.text(v, 'Nama lengkap'),
+            ),
+            const SizedBox(height: 16),
+            AuthField(
+              controller: _email,
+              hint: 'Email',
+              icon: Icons.mail_outline,
+              keyboardType: TextInputType.emailAddress,
+              autofillHints: const [AutofillHints.email],
+              validator: Validators.email,
+            ),
+            const SizedBox(height: 16),
+            AuthPasswordField(controller: _password, validator: Validators.password),
+            const SizedBox(height: 16),
+            AuthPasswordField(
+              controller: _confirm,
+              hint: 'Konfirmasi password',
+              textInputAction: TextInputAction.done,
+              onSubmitted: (_) => _submit(),
+              validator: (v) => Validators.confirmPassword(v, _password.text),
+            ),
+            const SizedBox(height: 24),
+            AuthButton(label: 'Daftar', loading: _submitting, onPressed: _submit),
+            const SizedBox(height: 24),
+            const AuthDivider(),
+            const SizedBox(height: 16),
+            AuthFooterLink(
+              prompt: 'Sudah punya akun?',
+              actionLabel: 'Masuk Sekarang',
+              onTap: _submitting ? null : _goSignIn,
+            ),
+          ]),
         ),
       );
 }
