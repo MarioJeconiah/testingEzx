@@ -6,7 +6,7 @@ import '../../../../../cores/ui/profile_parts.dart';
 import '../../../domain/member.dart';
 import '../../controllers/members_controller.dart';
 
-/// Profil anggota lain (hanya lihat): nama, email, dan keluarga.
+/// Profil anggota lain (hanya lihat): nama, peran, dan keluarga.
 class MemberProfileScreen extends StatelessWidget {
   const MemberProfileScreen({super.key, required this.memberId, required this.members, required this.familyName});
   final String memberId;
@@ -38,7 +38,6 @@ class MemberProfileScreen extends StatelessWidget {
               const SizedBox(height: AppSpacing.lg),
               const Divider(height: 1, indent: AppSpacing.lg, endIndent: AppSpacing.lg, color: AppColors.border),
               ProfileField(label: 'Nama', value: m.name),
-              ProfileField(label: 'Email', value: m.email),
               ProfileField(label: 'Keluarga', value: familyName),
               const SizedBox(height: AppSpacing.lg),
             ],
